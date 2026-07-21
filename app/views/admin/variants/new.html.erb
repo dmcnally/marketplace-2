@@ -1,0 +1,9 @@
+<% content_for :title, "New Variant" %>
+
+<div class="page page--narrow">
+  <%= admin_variant_actions.product_back_link_for(@product_recording) %>
+
+  <h1 class="page-header__title">New Variant</h1>
+
+  <%= render "form", variant: @variant, product_recording: @product_recording %>
+</div>

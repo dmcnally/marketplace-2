@@ -39,7 +39,9 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :articles, only: [ :index ]
-    resources :products
+    resources :products do
+      resources :variants, except: %i[ index show ]
+    end
     resources :invitations, only: [ :index, :new, :create, :destroy ]
     resources :members, only: [ :index ]
     resource :dashboard, only: [ :show ]

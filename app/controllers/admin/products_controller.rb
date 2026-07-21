@@ -13,19 +13,24 @@ class Admin::ProductsController < ApplicationController
   end
 
   def show
+    @variant_recordings = @recording.children.kept.variants.includes(:recordable).order(created_at: :asc)
   end
 
   def new
     @product = Product.new
+    @variant = Variant.new
   end
 
   def create
-    @recording = recordings.build(recordable: Product.new(product_params))
+    @product = Product.new(product_attributes)
+    @variant = Variant.new(variant_attributes)
+    @recording = recordings.build(recordable: @product)
+    @variant_recording = @recording.children.build(recordable: @variant, bucket: @recording.bucket)
+    return head :forbidden unless variant_policy.can_create?(@recording)
 
-    if @recording.save
+    if save_product_with_initial_variant
       redirect_to admin_product_path(@recording), notice: "Product was successfully created."
     else
-      @product = @recording.recordable
       render :new, status: :unprocessable_entity
     end
   end
@@ -35,7 +40,7 @@ class Admin::ProductsController < ApplicationController
   end
 
   def update
-    @recording.recordable = Product.new(product_params)
+    @recording.recordable = Product.new(product_attributes)
 
     if @recording.save
       redirect_to admin_product_path(@recording), notice: "Product was successfully updated."
@@ -57,7 +62,26 @@ class Admin::ProductsController < ApplicationController
   end
 
   def product_params
-    params.require(:product).permit(:title, :body)
+    params.require(:product).permit(:title, :body, variant: %i[ name description body price_in_minor_currency ])
+  end
+
+  def product_attributes
+    product_params.except(:variant)
+  end
+
+  def variant_attributes
+    product_params.fetch(:variant, {})
+  end
+
+  def save_product_with_initial_variant
+    return false unless @recording.valid? && @variant_recording.valid?
+
+    ApplicationRecord.transaction do
+      @recording.save!
+      @variant_recording.save!
+    end
+
+    true
   end
 
   def authorize_product_listing
@@ -82,5 +106,9 @@ class Admin::ProductsController < ApplicationController
 
   def product_policy
     ProductPolicy.new(person: Current.person, bucket: Current.bucket)
+  end
+
+  def variant_policy
+    VariantPolicy.new(person: Current.person, bucket: Current.bucket)
   end
 end

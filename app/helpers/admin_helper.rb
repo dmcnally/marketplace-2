@@ -14,4 +14,8 @@ module AdminHelper
   def admin_product_actions
     @admin_product_actions ||= Admin::ProductActions.new(view: self, person: Current.person, bucket: Current.bucket)
   end
+
+  def admin_variant_actions
+    @admin_variant_actions ||= Admin::VariantActions.new(view: self, person: Current.person, bucket: Current.bucket)
+  end
 end

@@ -1,0 +1,39 @@
+<%= form_with model: variant,
+              url: (local_assigns[:recording] ? admin_product_variant_path(product_recording, recording) : admin_product_variants_path(product_recording)),
+              class: "form" do |form| %>
+  <% if variant.errors.any? %>
+    <div class="form-errors">
+      <h2 class="form-errors__title"><%= pluralize(variant.errors.count, "error") %> prohibited this variant from being saved:</h2>
+      <ul class="form-errors__list">
+        <% variant.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-field">
+    <%= form.label :name, class: "form-field__label" %>
+    <%= form.text_field :name, class: "form-field__input", placeholder: "Enter variant name..." %>
+  </div>
+
+  <div class="form-field">
+    <%= form.label :description, class: "form-field__label" %>
+    <%= form.text_area :description, rows: 3, class: "form-field__input form-field__input--textarea", placeholder: "Add a short variant description..." %>
+  </div>
+
+  <div class="form-field">
+    <%= form.label :body, class: "form-field__label" %>
+    <%= form.text_area :body, rows: 8, class: "form-field__input form-field__input--textarea", placeholder: "Add variant details..." %>
+  </div>
+
+  <div class="form-field">
+    <%= form.label :price_in_minor_currency, class: "form-field__label" %>
+    <%= form.number_field :price_in_minor_currency, min: 0, step: 1, class: "form-field__input" %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn btn--primary" %>
+    <%= admin_variant_actions.form_cancel_link_for(product_recording) %>
+  </div>
+<% end %>

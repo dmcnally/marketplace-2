@@ -28,4 +28,42 @@
     <%= admin_product_actions.edit_link_for(@recording) %>
     <%= admin_product_actions.delete_button_for(@recording) %>
   </div>
+
+  <section class="variant-section">
+    <div class="variant-section__header">
+      <h2 class="variant-section__title">Variants</h2>
+      <%= admin_variant_actions.new_link_for(@recording) %>
+    </div>
+
+    <% if @variant_recordings.any? %>
+      <div class="variant-list">
+        <% @variant_recordings.each do |variant_recording| %>
+          <% variant = variant_recording.recordable %>
+          <article class="variant-list__item">
+            <div class="variant-list__content">
+              <h3 class="variant-list__name"><%= variant.name %></h3>
+              <% if variant.description.present? %>
+                <p class="variant-list__description"><%= variant.description %></p>
+              <% end %>
+              <% if variant.body.present? %>
+                <div class="variant-list__body"><%= simple_format(variant.body) %></div>
+              <% end %>
+              <p class="variant-list__price">
+                <span class="variant-list__price-label">Price in minor currency</span>
+                <span class="variant-list__price-value"><%= variant.price_in_minor_currency %></span>
+              </p>
+            </div>
+            <div class="variant-list__actions">
+              <%= admin_variant_actions.edit_link_for(@recording, variant_recording) %>
+              <%= admin_variant_actions.delete_button_for(@recording, variant_recording) %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <p class="empty-state__message">No variants yet.</p>
+      </div>
+    <% end %>
+  </section>
 </div>

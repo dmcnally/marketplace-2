@@ -17,59 +17,87 @@ def seed_products
   products_data = [
     {
       title: "Canvas Weekender Bag",
-      body: "A durable carry-all with reinforced handles, an adjustable shoulder strap, and an internal zip pocket."
+      body: "A durable carry-all with reinforced handles, an adjustable shoulder strap, and an internal zip pocket.",
+      price_in_minor_currency: 12_900
     },
     {
       title: "Ceramic Pour-Over Set",
-      body: "A hand-glazed brewer and matching carafe designed for a balanced, consistent morning coffee."
+      body: "A hand-glazed brewer and matching carafe designed for a balanced, consistent morning coffee.",
+      price_in_minor_currency: 6_800
     },
     {
       title: "Walnut Desk Organizer",
-      body: "A solid walnut tray with dedicated spaces for pens, notes, cables, and everyday desk essentials."
+      body: "A solid walnut tray with dedicated spaces for pens, notes, cables, and everyday desk essentials.",
+      price_in_minor_currency: 5_400
     },
     {
       title: "Linen Apron",
-      body: "A cross-back kitchen apron made from heavyweight washed linen with two generous front pockets."
+      body: "A cross-back kitchen apron made from heavyweight washed linen with two generous front pockets.",
+      price_in_minor_currency: 4_600
     },
     {
       title: "Portable Reading Lamp",
-      body: "A rechargeable dimmable lamp with warm light, a compact base, and up to twelve hours of use."
+      body: "A rechargeable dimmable lamp with warm light, a compact base, and up to twelve hours of use.",
+      price_in_minor_currency: 7_900
     },
     {
       title: "Recycled Wool Throw",
-      body: "A soft woven throw made with recycled wool, finished with a contrasting edge and short fringe."
+      body: "A soft woven throw made with recycled wool, finished with a contrasting edge and short fringe.",
+      price_in_minor_currency: 9_500
     },
     {
       title: "Stainless Steel Water Bottle",
-      body: "A double-wall insulated bottle that keeps drinks cold or hot and fits standard cup holders."
+      body: "A double-wall insulated bottle that keeps drinks cold or hot and fits standard cup holders.",
+      price_in_minor_currency: 3_200
     },
     {
       title: "Mechanical Pencil Set",
-      body: "Three precision pencils with knurled grips, replaceable erasers, and a reusable storage case."
+      body: "Three precision pencils with knurled grips, replaceable erasers, and a reusable storage case.",
+      price_in_minor_currency: 2_800
     },
     {
       title: "Oak Serving Board",
-      body: "A food-safe oak board with a beveled edge for serving bread, cheese, fruit, and small plates."
+      body: "A food-safe oak board with a beveled edge for serving bread, cheese, fruit, and small plates.",
+      price_in_minor_currency: 5_900
     },
     {
       title: "Everyday Cotton Cap",
-      body: "A soft unstructured cap in garment-dyed cotton with an adjustable brass back closure."
+      body: "A soft unstructured cap in garment-dyed cotton with an adjustable brass back closure.",
+      price_in_minor_currency: 3_800
     }
   ]
 
-  existing_titles = Current.bucket.recordings.kept.products.includes(:recordable).map do |recording|
+  product_recordings = Current.bucket.recordings.kept.products.includes(:recordable).index_by do |recording|
     recording.recordable.title
   end
-  created_count = 0
+  created_product_count = 0
+  created_variant_count = 0
 
   products_data.each do |data|
-    next if existing_titles.include?(data[:title])
+    product_recording = product_recordings[data[:title]]
 
-    Current.bucket.recordings.create!(recordable: Product.new(**data))
-    created_count += 1
+    unless product_recording
+      product_recording = Current.bucket.recordings.create!(
+        recordable: Product.new(title: data[:title], body: data[:body])
+      )
+      created_product_count += 1
+    end
+
+    next if product_recording.children.kept.variants.exists?
+
+    product_recording.children.create!(
+      recordable: Variant.new(
+        name: "Standard",
+        description: data[:body],
+        body: "The standard configuration for #{data[:title]}.",
+        price_in_minor_currency: data[:price_in_minor_currency]
+      )
+    )
+    created_variant_count += 1
   end
 
-  puts "Created #{created_count} new products (#{products_data.size - created_count} already existed)"
+  puts "Created #{created_product_count} new products (#{products_data.size - created_product_count} already existed)"
+  puts "Created #{created_variant_count} initial variants (#{products_data.size - created_variant_count} already existed)"
 end
 
 def seed_star_trek_articles

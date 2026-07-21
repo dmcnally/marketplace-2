@@ -33,6 +33,14 @@ module Admin
 
     test "show renders product details and actions" do
       recording = create_product_recording(body: "Detailed body")
+      variant_recording = recording.children.create!(
+        recordable: Variant.new(
+          name: "Standard",
+          description: "Variant description",
+          body: "Variant body",
+          price_in_minor_currency: 1_999
+        )
+      )
 
       get admin_product_path(recording)
 
@@ -41,21 +49,32 @@ module Admin
       assert_select ".product-detail__body", text: /Detailed body/
       assert_select "a[href='#{edit_admin_product_path(recording)}']", "Edit"
       assert_select "a[data-turbo-method='delete']", "Delete"
+      assert_select ".variant-list__name", "Standard"
+      assert_select ".variant-list__description", "Variant description"
+      assert_select ".variant-list__body", text: /Variant body/
+      assert_select ".variant-list__price-value", "1999"
+      assert_select "a[href='#{edit_admin_product_variant_path(recording, variant_recording)}']", "Edit"
     end
 
-    test "create persists a product recording" do
-      assert_difference -> { Recording.products.count }, 1 do
-        post admin_products_path, params: { product: { title: "Created Product", body: "Created body" } }
+    test "create atomically persists a product and its initial variant recording" do
+      assert_difference [ -> { Recording.products.count }, -> { Recording.variants.count } ], 1 do
+        post admin_products_path, params: { product: product_params }
       end
 
       recording = Recording.products.order(:created_at).last
+      variant_recording = recording.children.variants.first
       assert_redirected_to admin_product_path(recording)
       assert_equal "Created Product", recording.recordable.title
+      assert_equal recording, variant_recording.parent
+      assert_equal "Standard", variant_recording.recordable.name
+      assert_equal 1_299, variant_recording.recordable.price_in_minor_currency
     end
 
-    test "create renders validation errors" do
-      assert_no_difference -> { Recording.products.count } do
-        post admin_products_path, params: { product: { title: "", body: "Body" } }
+    test "create does not persist either recording when the initial variant is invalid" do
+      assert_no_difference [ -> { Recording.products.count }, -> { Recording.variants.count } ] do
+        post admin_products_path, params: {
+          product: product_params.deep_merge(variant: { name: "", price_in_minor_currency: -1 })
+        }
       end
 
       assert_response :unprocessable_entity
@@ -78,11 +97,15 @@ module Admin
 
     test "destroy discards the recording" do
       recording = create_product_recording
+      variant_recording = recording.children.create!(
+        recordable: Variant.new(name: "Standard", price_in_minor_currency: 1_299)
+      )
 
       delete admin_product_path(recording)
 
       assert_redirected_to admin_products_path
       assert recording.reload.discarded?
+      assert variant_recording.reload.discarded?
     end
 
     test "non-admin members are forbidden" do
@@ -105,6 +128,19 @@ module Admin
 
     def create_product_recording(title: "Test Product", body: "Product body")
       @bucket.recordings.create!(recordable: Product.new(title:, body:))
+    end
+
+    def product_params
+      {
+        title: "Created Product",
+        body: "Created body",
+        variant: {
+          name: "Standard",
+          description: "Initial description",
+          body: "Initial body",
+          price_in_minor_currency: 1_299
+        }
+      }
     end
   end
 end
