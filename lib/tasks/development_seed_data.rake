@@ -5,8 +5,71 @@ namespace :development do
     desc "Seed development data"
     task seed: :environment do
       seed_star_trek_articles
+      seed_products
     end
   end
+end
+
+def seed_products
+  Current.bucket = Bucket.find_or_create_by!(name: "Default")
+  Current.person = Person.first
+
+  products_data = [
+    {
+      title: "Canvas Weekender Bag",
+      body: "A durable carry-all with reinforced handles, an adjustable shoulder strap, and an internal zip pocket."
+    },
+    {
+      title: "Ceramic Pour-Over Set",
+      body: "A hand-glazed brewer and matching carafe designed for a balanced, consistent morning coffee."
+    },
+    {
+      title: "Walnut Desk Organizer",
+      body: "A solid walnut tray with dedicated spaces for pens, notes, cables, and everyday desk essentials."
+    },
+    {
+      title: "Linen Apron",
+      body: "A cross-back kitchen apron made from heavyweight washed linen with two generous front pockets."
+    },
+    {
+      title: "Portable Reading Lamp",
+      body: "A rechargeable dimmable lamp with warm light, a compact base, and up to twelve hours of use."
+    },
+    {
+      title: "Recycled Wool Throw",
+      body: "A soft woven throw made with recycled wool, finished with a contrasting edge and short fringe."
+    },
+    {
+      title: "Stainless Steel Water Bottle",
+      body: "A double-wall insulated bottle that keeps drinks cold or hot and fits standard cup holders."
+    },
+    {
+      title: "Mechanical Pencil Set",
+      body: "Three precision pencils with knurled grips, replaceable erasers, and a reusable storage case."
+    },
+    {
+      title: "Oak Serving Board",
+      body: "A food-safe oak board with a beveled edge for serving bread, cheese, fruit, and small plates."
+    },
+    {
+      title: "Everyday Cotton Cap",
+      body: "A soft unstructured cap in garment-dyed cotton with an adjustable brass back closure."
+    }
+  ]
+
+  existing_titles = Current.bucket.recordings.kept.products.includes(:recordable).map do |recording|
+    recording.recordable.title
+  end
+  created_count = 0
+
+  products_data.each do |data|
+    next if existing_titles.include?(data[:title])
+
+    Current.bucket.recordings.create!(recordable: Product.new(**data))
+    created_count += 1
+  end
+
+  puts "Created #{created_count} new products (#{products_data.size - created_count} already existed)"
 end
 
 def seed_star_trek_articles

@@ -10,4 +10,8 @@ module AdminHelper
   def admin_invitation_actions
     @admin_invitation_actions ||= Admin::InvitationActions.new(view: self, person: Current.person, bucket: Current.bucket)
   end
+
+  def admin_product_actions
+    @admin_product_actions ||= Admin::ProductActions.new(view: self, person: Current.person, bucket: Current.bucket)
+  end
 end

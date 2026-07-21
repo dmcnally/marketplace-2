@@ -12,7 +12,7 @@ class Recording < ApplicationRecord
   include Searcher
   include Permissible
 
-  RECORDABLE_TYPES = %w[Article Comment PersonCard].freeze
+  RECORDABLE_TYPES = %w[Article Comment PersonCard Product].freeze
 
   delegated_type :recordable, types: RECORDABLE_TYPES, autosave: true
 

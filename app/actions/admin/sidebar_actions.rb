@@ -26,6 +26,15 @@ class Admin::SidebarActions < ActionsBase
                  ]
   end
 
+  def products_link
+    view.link_to "Products",
+                 view.admin_products_path,
+                 class: [
+                   "management-sidebar__link",
+                   ("management-sidebar__link--active" if view.controller_path == "admin/products")
+                 ]
+  end
+
   def invitations_link
     view.link_to "Invitations",
                  view.admin_invitations_path,

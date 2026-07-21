@@ -1,0 +1,31 @@
+<% content_for :title, @recording.recordable.title %>
+
+<div class="page page--medium">
+  <%= admin_product_actions.index_back_link %>
+
+  <article class="product-detail">
+    <header class="product-detail__header">
+      <h1 class="product-detail__title"><%= @recording.recordable.title %></h1>
+      <div class="product-detail__meta">
+        <span>Created <%= time_ago_in_words(@recording.created_at) %> ago</span>
+        <% if @recording.updated_at != @recording.created_at %>
+          <span class="product-detail__meta-separator">|</span>
+          <span>Updated <%= time_ago_in_words(@recording.updated_at) %> ago</span>
+        <% end %>
+      </div>
+    </header>
+
+    <% if @recording.recordable.body.present? %>
+      <div class="product-detail__body">
+        <%= simple_format(@recording.recordable.body) %>
+      </div>
+    <% else %>
+      <p class="product-detail__empty">No content.</p>
+    <% end %>
+  </article>
+
+  <div class="product-actions">
+    <%= admin_product_actions.edit_link_for(@recording) %>
+    <%= admin_product_actions.delete_button_for(@recording) %>
+  </div>
+</div>

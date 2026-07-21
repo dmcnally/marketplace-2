@@ -60,6 +60,20 @@ class Admin::SidebarActionsTest < ActiveSupport::TestCase
     )
   end
 
+  test "products link renders active for products controller" do
+    @view.controller_path = "admin/products"
+    actions = Admin::SidebarActions.new(view: @view, person: Current.person, bucket: Current.bucket)
+
+    assert_equal(
+      {
+        label: "Products",
+        path: "/admin/products",
+        options: { class: [ "management-sidebar__link", "management-sidebar__link--active" ] }
+      },
+      actions.products_link
+    )
+  end
+
   test "invitations link renders active for invitations controller" do
     @view.controller_path = "admin/invitations"
     actions = Admin::SidebarActions.new(view: @view, person: Current.person, bucket: Current.bucket)
@@ -99,6 +113,10 @@ class Admin::SidebarActionsTest < ActiveSupport::TestCase
 
     def admin_articles_path
       "/admin/articles"
+    end
+
+    def admin_products_path
+      "/admin/products"
     end
 
     def admin_invitations_path

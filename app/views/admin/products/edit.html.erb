@@ -1,0 +1,9 @@
+<% content_for :title, "Edit Product" %>
+
+<div class="page page--narrow">
+  <%= admin_product_actions.index_back_link %>
+
+  <h1 class="page-header__title">Edit Product</h1>
+
+  <%= render "form", product: @product, recording: @recording %>
+</div>
