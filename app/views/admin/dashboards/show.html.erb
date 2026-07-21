@@ -1,0 +1,19 @@
+<% content_for :title, "Admin" %>
+
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-header__title">Admin</h1>
+  </div>
+
+  <div class="dashboard-summary">
+    <div class="dashboard-summary__item">
+      <p class="dashboard-summary__label">Members</p>
+      <p class="dashboard-summary__value"><%= @member_count %></p>
+    </div>
+
+    <div class="dashboard-summary__item">
+      <p class="dashboard-summary__label">Sent invitations</p>
+      <p class="dashboard-summary__value"><%= @sent_invitation_count %></p>
+    </div>
+  </div>
+</div>

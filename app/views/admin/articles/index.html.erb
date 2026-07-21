@@ -1,0 +1,33 @@
+<% content_for :title, "Articles" %>
+
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-header__title">Articles</h1>
+  </div>
+
+  <% if @recordings.any? %>
+    <div class="admin-article-list">
+      <% @recordings.each do |recording| %>
+        <% article = recording.recordable %>
+        <% first_body_line = article.body.to_s.each_line.map(&:strip).find(&:present?) %>
+
+        <article class="admin-article-list__item">
+          <h2 class="admin-article-list__title">
+            <%= link_to article.title, article_path(recording), class: "admin-article-list__title-link" %>
+          </h2>
+
+          <% if first_body_line.present? %>
+            <p class="admin-article-list__summary"><%= truncate(first_body_line, length: 180) %></p>
+          <% else %>
+            <p class="admin-article-list__summary admin-article-list__summary--empty">No content.</p>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <p class="empty-state__message">No articles yet.</p>
+      <p class="empty-state__hint">Articles created in this bucket will appear here.</p>
+    </div>
+  <% end %>
+</div>
